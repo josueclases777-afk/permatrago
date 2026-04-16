@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Permatrago | Menú Retro</title>
+    <style>
+        :root {
+            --mostaza: #d9a036;
+            --verde-aguacate: #6a7b46;
+            --terracota: #9c4e2d;
+            --crema: #fdf8ef;
+            --blanco: #ffffff;
+            --cafe-oscuro: #4a3320;
+            --sombra: rgba(74, 51, 32, 0.2);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--crema);
+            background-image: radial-gradient(var(--mostaza) 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--cafe-oscuro);
+            line-height: 1.6;
+        }
+
+        /* --- NAVEGACIÓN --- */
+        nav {
+            background-color: var(--terracota);
+            color: var(--blanco);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 5px solid var(--mostaza);
+            box-shadow: 0 4px 10px var(--sombra);
+        }
+
+        .logo { font-family: 'Brush Script MT', cursive; font-size: 2.5rem; }
+
+        .btn-carretilla-nav {
+            background-color: var(--verde-aguacate);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .contador {
+            background: var(--mostaza);
+            color: var(--cafe-oscuro);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* --- FILTROS --- */
+        .filtros {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .btn-filtro {
+            padding: 10px 25px;
+            border: 2px solid var(--terracota);
+            background: transparent;
+            color: var(--terracota);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-filtro.activo, .btn-filtro:hover {
+            background: var(--terracota);
+            color: white;
+        }
+
+        /* --- PRODUCTOS --- */
+        .contenedor { width: 90%; max-width: 1100px; margin: auto; }
+
+        .grid-productos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .tarjeta {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px var(--sombra);
+            transition: 0.3s;
+            border: 1px solid #eee;
+        }
+
+        .tarjeta:hover { transform: translateY(-5px); }
+
+        .img-placeholder {
+            height: 160px;
+            background: var(--crema);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            border-bottom: 3px solid var(--mostaza);
+        }
+
+        .info { padding: 20px; }
+        .precio { color: var(--terracota); font-weight: bold; font-size: 1.2rem; }
+
+        .btn-anadir {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            background: var(--mostaza);
+            border: none;
+            color: var(--cafe-oscuro);
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* --- CARRETILLA SIDEBAR --- */
+        .sidebar {
+            position: fixed;
+            top: 0; right: -400px;
+            width: 100%; max-width: 400px;
+            height: 100vh;
+            background: white;
+            z-index: 1001;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.3);
+            transition: 0.4s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar.abierta { right: 0; }
+
+        .cart-header { padding: 20px; background: var(--terracota); color: white; display: flex; justify-content: space-between; }
+
+        .cart-items { flex-grow: 1; padding: 20px; overflow-y: auto; }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Controles de cantidad acumulativa */
+        .controles-qty {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--crema);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .btn-qty {
+            background: var(--verde-aguacate);
+            color: white;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .cart-footer { padding: 20px; background: var(--crema); border-top: 4px solid var(--mostaza); }
+
+        .btn-enviar {
+            width: 100%;
+            padding: 15px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none; z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Permatrago</div>
+        <button class="btn-carretilla-nav" onclick="toggleCart()">
+            <svg width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+            La Carretilla
+            <span class="contador" id="count">0</span>
+        </button>
+    </nav>
+
+    <div class="contenedor">
+        <div class="filtros">
+            <button class="btn-filtro activo" onclick="filtrar('todos', this)">Todos</button>
+            <button class="btn-filtro" onclick="filtrar('pie', this)">Pies</button>
+            <button class="btn-filtro" onclick="filtrar('refresco', this)">Refrescos</button>
+        </div>
+
+        <div class="grid-productos" id="grid">
+            </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <div class="cart-header">
+            <h3>🛒 Mi Carretilla</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; color:white; font-size:1.5rem; cursor:pointer;">✕</button>
+        </div>
+        <div class="cart-items" id="cart-list"></div>
+        <div class="cart-footer">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:1.2rem; font-weight:bold;">
+                <span>Total:</span>
+                <span>Bs. <span id="total">0</span></span>
+            </div>
+            <button class="btn-enviar" onclick="enviarWhatsApp()">Confirmar Pedido</button>
+        </div>
+    </div>
+
+    <script>
+        const productos = [
+            { id: 1, nombre: 'Pie de Manzana', precio: 45, cat: 'pie', emoji: '🍎' },
+            { id: 2, nombre: 'Pie de Limón', precio: 40, cat: 'pie', emoji: '🍋' },
+            { id: 3, nombre: 'Pie de Nuez', precio: 50, cat: 'pie', emoji: '🥜' },
+            { id: 4, nombre: 'Limonada Rosa', precio: 15, cat: 'refresco', emoji: '🍹' },
+            { id: 5, nombre: 'Té Helado', precio: 12, cat: 'refresco', emoji: '🧊' },
+            { id: 6, nombre: 'Soda Vintage', precio: 10, cat: 'refresco', emoji: '🥤' }
+        ];
+
+        let carretilla = [];
+
+        function render(filtro = 'todos') {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            productos.filter(p => filtro === 'todos' || p.cat === filtro).forEach(p => {
+                grid.innerHTML += `
+                    <div class="tarjeta">
+                        <div class="img-placeholder">${p.emoji}</div>
+                        <div class="info">
+                            <h3>${p.nombre}</h3>
+                            <p class="precio">Bs. ${p.precio}</p>
+                            <button class="btn-anadir" onclick="agregar(${p.id})">
+                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+                                Añadir a la carretilla
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filtrar(cat, btn) {
+            document.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('activo'));
+            btn.classList.add('activo');
+            render(cat);
+        }
+
+        function agregar(id) {
+            const prod = productos.find(p => p.id === id);
+            const exist = carretilla.find(item => item.id === id);
+            if (exist) {
+                exist.qty++;
+            } else {
+                carretilla.push({ ...prod, qty: 1 });
+            }
+            actualizar();
+        }
+
+        function cambiarCant(id, delta) {
+            const item = carretilla.find(p => p.id === id);
+            if (item) {
+                item.qty += delta;
+                if (item.qty <= 0) carretilla = carretilla.filter(p => p.id !== id);
+                actualizar();
+            }
+        }
+
+        function actualizar() {
+            const list = document.getElementById('cart-list');
+            const totalEl = document.getElementById('total');
+            const countEl = document.getElementById('count');
+            list.innerHTML = '';
+            let total = 0;
+            let count = 0;
+
+            carretilla.forEach(item => {
+                total += item.precio * item.qty;
+                count += item.qty;
+                list.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <strong>${item.nombre}</strong><br>
+                            <small>Bs. ${item.precio}</small>
+                        </div>
+                        <div class="controles-qty">
+                            <button class="btn-qty" onclick="cambiarCant(${item.id}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="btn-qty" onclick="cambiarCant(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            totalEl.innerText = total;
+            countEl.innerText = count;
+        }
+
+        function toggleCart() {
+            document.getElementById('sidebar').classList.toggle('abierta');
+            document.getElementById('overlay').style.display = 
+                document.getElementById('sidebar').classList.contains('abierta') ? 'block' : 'none';
+        }
+
+        function enviarWhatsApp() {
+            if (carretilla.length === 0) return alert("Carretilla vacía");
+            let msg = "*Nuevo Pedido - Permatrago*%0A%0A";
+            carretilla.forEach(i => msg += `• ${i.qty}x ${i.nombre} (Bs. ${i.precio * i.qty})%0A`);
+            msg += `%0A*Total: Bs. ${document.getElementById('total').innerText}*`;
+            window.open(`https://wa.me/59173441076?text=${msg}`, '_blank');
+        }
+
+        render();
+    </script>
+</body>
+</html>
